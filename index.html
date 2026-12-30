@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DinoVerbos - El Verbo y sus Tiempos Verbales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka y Nunito para estilo infantil legible -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0fdf4;
+            background-image: 
+                radial-gradient(#bbf7d0 2px, transparent 2px),
+                radial-gradient(#fef08a 2px, #f0fdf4 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            -webkit-user-select: none;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Los campos de texto deben poder editarse (en Safari/iPad no se puede escribir si el body tiene user-select:none) */
+        input, textarea, select {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        h1, h2, h3, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* ============================================================
+           REGLA CRÍTICA DE COLOR: ROJO VIVO (#FF1E27) PARA VERBOS
+           ============================================================ */
+        .verbo-vivo {
+            color: #FF1E27 !important;
+            font-weight: 900;
+            background-color: #ffe4e6;
+            padding: 1px 7px;
+            border-radius: 8px;
+            border-bottom: 2px solid #FF1E27;
+            display: inline-block;
+            line-height: 1.25;
+        }
+
+        .verbo-vivo-texto {
+            color: #FF1E27 !important;
+            font-weight: 900;
+        }
+
+        /* Animaciones del Dino Bebé */
+        @keyframes dinoBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+        }
+        .dino-idle {
+            animation: dinoBounce 2.8s ease-in-out infinite;
+        }
+
+        @keyframes dinoJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-20px) scale(1.06) rotate(-4deg); }
+            60% { transform: translateY(-12px) scale(1.04) rotate(4deg); }
+        }
+        .dino-happy {
+            animation: dinoJump 0.7s ease-in-out 2;
+        }
+
+        @keyframes dinoBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+        .dino-eye {
+            transform-origin: center;
+            animation: dinoBlink 4s infinite;
+        }
+
+        /* Animaciones UI */
+        .btn-pop {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+        .btn-pop:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter {
+            animation: fadeSlideUp 0.35s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            50% { transform: translateX(7px); }
+            75% { transform: translateX(-5px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- ============================================================
+         BARRA SUPERIOR (HEADER)
+         ============================================================ -->
+    <header class="w-full max-w-6xl mx-auto px-4 py-3 flex items-center justify-between z-20">
+        <div onclick="goHome()" class="flex items-center gap-2.5 cursor-pointer group">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500 flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+                🦖
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-emerald-800 leading-none">
+                    Dino<span class="verbo-vivo-texto">Verbos</span>
+                </h1>
+                <p class="text-xs font-bold text-emerald-600 hidden sm:block">Aprende las acciones y sus tiempos</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Botón Silenciar / Activar Sonido -->
+            <button id="btn-sound" onclick="toggleSound()" title="Activar o silenciar sonidos"
+                class="btn-pop bg-white border-2 border-emerald-200 hover:bg-emerald-50 text-emerald-700 p-2.5 rounded-2xl shadow-sm text-base sm:text-lg">
+                🔊
+            </button>
+
+            <!-- Etiqueta de Estudiante Activo -->
+            <div id="student-badge" class="hidden bg-white border-2 border-emerald-300 px-3 py-1.5 rounded-2xl shadow-sm flex items-center gap-2">
+                <span class="text-lg">🎒</span>
+                <div class="leading-tight">
+                    <span id="header-student-name" class="font-extrabold text-xs sm:text-sm text-slate-800 block"></span>
+                    <span id="header-student-grade" class="font-bold text-[11px] text-emerald-600"></span>
+                </div>
+                <button onclick="logoutStudent()" title="Cambiar estudiante" class="ml-1 text-slate-400 hover:text-rose-600 font-black text-sm px-1">✕</button>
+            </div>
+
+            <!-- Botón Discreto Acceso Maestra -->
+            <button onclick="openTeacherLogin()"
+                class="btn-pop bg-white hover:bg-slate-100 text-slate-600 border-2 border-slate-200 px-3 py-2 rounded-2xl text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
+                <span>👩‍🏫</span>
+                <span class="hidden sm:inline">Acceso Maestra</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         CONTENEDOR PRINCIPAL
+         ============================================================ -->
+    <main class="flex-grow flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-4 py-2">
+
+        <!-- ========================================================
+             ASISTENTE DINO BEBÉ (SIEMPRE PRESENTE EN PANTALLAS DE JUEGO)
+             ======================================================== -->
+        <div id="dino-companion-bar" class="w-full max-w-3xl mb-4 flex items-center gap-3 sm:gap-5 bg-white/95 backdrop-blur border-4 border-emerald-200 rounded-3xl p-3 sm:p-4 shadow-lg animate-enter">
+            <!-- SVG Ilustrado del Dino Bebé -->
+            <div id="dino-avatar" class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 dino-idle">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                    <!-- Espinas dorsales naranjas -->
+                    <path d="M55 68 L42 52 L65 55 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M46 92 L30 82 L50 78 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M44 118 L28 114 L46 105 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Colita -->
+                    <path d="M52 145 Q22 145 18 125 Q35 128 55 128 Z" fill="#34d399" stroke="#059669" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Cuerpo regordete -->
+                    <ellipse cx="95" cy="135" rx="46" ry="42" fill="#34d399" stroke="#059669" stroke-width="4"/>
+                    <!-- Pancita amarilla suave -->
+                    <ellipse cx="105" cy="140" rx="30" ry="30" fill="#fef08a"/>
+                    <!-- Patitas -->
+                    <rect x="68" y="165" width="22" height="22" rx="10" fill="#10b981" stroke="#059669" stroke-width="4"/>
+                    <rect x="106" y="165" width="22" height="22" rx="10" fill="#10b981" stroke="#059669" stroke-width="4"/>
+                    <!-- Cabeza grande y tierna -->
+                    <circle cx="108" cy="76" r="46" fill="#34d399" stroke="#059669" stroke-width="4"/>
+                    <!-- Hocico -->
+                    <ellipse cx="138" cy="84" rx="26" ry="20" fill="#6ee7b7" stroke="#059669" stroke-width="4"/>
+                    <!-- Fosas nasales -->
+                    <circle cx="146" cy="77" r="3" fill="#065f46"/>
+                    <circle cx="155" cy="79" r="2.5" fill="#065f46"/>
+                    <!-- Sonrisa dulce -->
+                    <path d="M126 93 Q142 104 156 91" fill="none" stroke="#065f46" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Mejilla sonrojada -->
+                    <ellipse cx="122" cy="88" rx="7" ry="4.5" fill="#fda4af" opacity="0.85"/>
+                    <!-- Ojo grande expresivo -->
+                    <g class="dino-eye">
+                        <circle cx="114" cy="64" r="13" fill="#ffffff" stroke="#065f46" stroke-width="3"/>
+                        <circle cx="117" cy="64" r="7.5" fill="#1e293b"/>
+                        <circle cx="119" cy="61" r="3" fill="#ffffff"/>
+                    </g>
+                    <!-- Bracito saludando -->
+                    <path d="M128 124 Q152 114 154 128 Q144 136 126 134 Z" fill="#34d399" stroke="#059669" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Cascarón de huevo en la cabecita (detalle bebé) -->
+                    <path d="M74 44 L84 26 L96 38 L108 22 L120 38 L130 29 L134 46 Q104 38 74 44 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <!-- Globo de Diálogo del Dino Bebé -->
+            <div class="flex-grow relative bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-black uppercase tracking-wider text-emerald-700">🦖 Dino Bebé dice:</span>
+                    <span id="dino-mood-tag" class="text-xs font-extrabold bg-white px-2.5 py-0.5 rounded-full text-emerald-600 border border-emerald-200">¡Listo para ayudarte!</span>
+                </div>
+                <p id="dino-speech" class="text-sm sm:text-base font-bold text-slate-700 leading-snug">
+                    ¡Hola amiguito! Escribe tu nombre y elige tu grado para empezar nuestra aventura con los <span class="verbo-vivo-texto">verbos</span>.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================================================
+             VISTA 1: REGISTRO DEL ESTUDIANTE
+             ======================================================== -->
+        <section id="view-register" class="w-full max-w-lg bg-white rounded-3xl shadow-xl border-4 border-emerald-200 p-6 sm:p-8 animate-enter">
+            <div class="text-center mb-5">
+                <h2 class="text-2xl sm:text-3xl font-bold text-emerald-800">Registro de Explorador</h2>
+                <p class="text-slate-500 font-semibold text-sm mt-1">Tu maestra podrá ver tus logros y estrellas ganadas</p>
+            </div>
+
+            <form onsubmit="handleStudentRegister(event)" class="space-y-5">
+                <div>
+                    <label for="input-student-name" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+                        ✏️ Nombre y Apellido del Estudiante:
+                    </label>
+                    <input type="text" id="input-student-name" required placeholder="Ej. Mateo Rojas"
+                        class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none text-lg font-bold text-slate-800">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-extrabold text-slate-700 mb-2">
+                        🏫 Selecciona tu Grado de Primaria:
+                    </label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button type="button" onclick="pickGrade('1° Primaria', this)" class="grade-choice btn-pop py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 text-sm sm:text-base">1° Grado</button>
+                        <button type="button" onclick="pickGrade('2° Primaria', this)" class="grade-choice btn-pop py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 text-sm sm:text-base">2° Grado</button>
+                        <button type="button" onclick="pickGrade('3° Primaria', this)" class="grade-choice btn-pop py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 text-sm sm:text-base">3° Grado</button>
+                        <button type="button" onclick="pickGrade('4° Primaria', this)" class="grade-choice btn-pop py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 text-sm sm:text-base">4° Grado</button>
+                        <button type="button" onclick="pickGrade('5° Primaria', this)" class="grade-choice btn-pop py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 text-sm sm:text-base">5° Grado</button>
+                        <button type="button" onclick="pickGrade('6° Primaria', this)" class="grade-choice btn-pop py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 text-sm sm:text-base">6° Grado</button>
+                    </div>
+                    <input type="hidden" id="input-student-grade">
+                    <p id="error-grade" class="hidden text-rose-600 text-xs font-extrabold mt-2">⚠️ ¡Ups! Falta elegir tu grado escolar.</p>
+                </div>
+
+                <button type="submit" class="w-full btn-pop bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-title text-xl font-bold py-4 rounded-2xl shadow-lg shadow-emerald-200">
+                    ¡Comenzar Aventura! 🚀
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================================
+             VISTA 2: MENÚ DE LOS 4 MÓDULOS PEDAGÓGICOS
+             ======================================================== -->
+        <section id="view-modules" class="hidden w-full max-w-4xl animate-enter">
+            <div class="text-center mb-5">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Elige una Misión de Aprendizaje</h2>
+                <p class="text-slate-600 font-semibold text-sm sm:text-base">
+                    Recuerda: los <span class="verbo-vivo">verbos</span> y sus tiempos siempre brillan en <span class="verbo-vivo-texto">ROJO VIVO</span>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <!-- MÓDULO 1: ¿QUÉ ES EL VERBO? -->
+                <div onclick="openLessonIntro('identificar')" class="cursor-pointer btn-pop bg-white rounded-3xl p-5 border-4 border-amber-300 shadow-lg hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full uppercase">Módulo 1</span>
+                            <span id="status-mod-identificar" class="text-xs font-extrabold text-slate-400">15 Ejercicios</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-4xl">🏃‍♂️</span>
+                            <h3 class="text-2xl font-bold text-amber-700">¿Qué es el Verbo?</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 font-semibold">
+                            Descubre las palabras que indican acción o movimiento, como <span class="verbo-vivo">correr</span>, <span class="verbo-vivo">saltar</span> y <span class="verbo-vivo">leer</span>.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-700" id="pool-info-identificar">Banco irrepetible activo</span>
+                        <span class="bg-amber-500 text-white font-title font-bold px-4 py-1.5 rounded-xl text-sm">Entrar ▶</span>
+                    </div>
+                </div>
+
+                <!-- MÓDULO 2: TIEMPO PASADO -->
+                <div onclick="openLessonIntro('pasado')" class="cursor-pointer btn-pop bg-white rounded-3xl p-5 border-4 border-purple-300 shadow-lg hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-purple-100 text-purple-800 text-xs font-black px-3 py-1 rounded-full uppercase">Módulo 2 • Ayer</span>
+                            <span id="status-mod-pasado" class="text-xs font-extrabold text-slate-400">15 Ejercicios</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-4xl">⏪</span>
+                            <h3 class="text-2xl font-bold text-purple-700">Tiempo Pasado</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 font-semibold">
+                            Acciones que ya ocurrieron antes o ayer. Ejemplo: Ayer yo <span class="verbo-vivo">jugué</span> en el parque.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-purple-100 flex items-center justify-between">
+                        <span class="text-xs font-bold text-purple-700" id="pool-info-pasado">Banco irrepetible activo</span>
+                        <span class="bg-purple-600 text-white font-title font-bold px-4 py-1.5 rounded-xl text-sm">Entrar ▶</span>
+                    </div>
+                </div>
+
+                <!-- MÓDULO 3: TIEMPO PRESENTE -->
+                <div onclick="openLessonIntro('presente')" class="cursor-pointer btn-pop bg-white rounded-3xl p-5 border-4 border-sky-300 shadow-lg hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-sky-100 text-sky-800 text-xs font-black px-3 py-1 rounded-full uppercase">Módulo 3 • Hoy</span>
+                            <span id="status-mod-presente" class="text-xs font-extrabold text-slate-400">15 Ejercicios</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-4xl">⏺️</span>
+                            <h3 class="text-2xl font-bold text-sky-700">Tiempo Presente</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 font-semibold">
+                            Acciones que pasan hoy o en este mismo momento. Ejemplo: Hoy yo <span class="verbo-vivo">estudio</span> mucho.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-sky-100 flex items-center justify-between">
+                        <span class="text-xs font-bold text-sky-700" id="pool-info-presente">Banco irrepetible activo</span>
+                        <span class="bg-sky-600 text-white font-title font-bold px-4 py-1.5 rounded-xl text-sm">Entrar ▶</span>
+                    </div>
+                </div>
+
+                <!-- MÓDULO 4: TIEMPO FUTURO -->
+                <div onclick="openLessonIntro('futuro')" class="cursor-pointer btn-pop bg-white rounded-3xl p-5 border-4 border-rose-300 shadow-lg hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-rose-100 text-rose-800 text-xs font-black px-3 py-1 rounded-full uppercase">Módulo 4 • Mañana</span>
+                            <span id="status-mod-futuro" class="text-xs font-extrabold text-slate-400">15 Ejercicios</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-4xl">⏩</span>
+                            <h3 class="text-2xl font-bold text-rose-700">Tiempo Futuro</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 font-semibold">
+                            Acciones que sucederán después o mañana. Ejemplo: Mañana nosotros <span class="verbo-vivo">viajaremos</span>.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-rose-100 flex items-center justify-between">
+                        <span class="text-xs font-bold text-rose-700" id="pool-info-futuro">Banco irrepetible activo</span>
+                        <span class="bg-rose-600 text-white font-title font-bold px-4 py-1.5 rounded-xl text-sm">Entrar ▶</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VISTA 3: EXPLICACIÓN Y EJEMPLOS ANTES DE PRACTICAR
+             ======================================================== -->
+        <section id="view-lesson" class="hidden w-full max-w-3xl bg-white rounded-3xl shadow-xl border-4 border-emerald-200 p-6 sm:p-8 animate-enter">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="showView('view-modules')" class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl">
+                    ← Volver a Módulos
+                </button>
+                <span id="lesson-badge" class="px-3.5 py-1 rounded-full text-xs font-black uppercase bg-emerald-100 text-emerald-800">
+                    Aprendemos Primero
+                </span>
+            </div>
+
+            <div class="text-center mb-6">
+                <span id="lesson-icon" class="text-5xl block mb-2">📖</span>
+                <h2 id="lesson-title" class="text-2xl sm:text-3xl font-bold text-slate-800">¿Qué es el Verbo?</h2>
+                <p id="lesson-definition" class="text-slate-600 font-bold text-base sm:text-lg mt-2 max-w-2xl mx-auto leading-relaxed">
+                    <!-- Definición dinámica -->
+                </p>
+            </div>
+
+            <!-- Caja de Ejemplos con Verbos en Rojo Vivo -->
+            <div class="bg-slate-50 rounded-3xl p-5 border-2 border-slate-200 mb-6">
+                <h3 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                    <span>💡</span> Observa estos ejemplos (fíjate en las palabras en <span class="verbo-vivo-texto">ROJO VIVO</span>):
+                </h3>
+                <div id="lesson-examples-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 4 ejemplos ilustrados generados por JS -->
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="startModuleExercises()" class="btn-pop w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-title text-xl font-bold px-10 py-4 rounded-2xl shadow-lg">
+                    ¡Entendido! Empezar 15 Ejercicios 🎮
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VISTA 4: PANTALLA DE EJERCICIOS (15 POR MÓDULO)
+             ======================================================== -->
+        <section id="view-quiz" class="hidden w-full max-w-3xl bg-white rounded-3xl shadow-2xl border-4 border-emerald-200 p-6 sm:p-8 animate-enter">
+            <!-- Barra superior de progreso -->
+            <div class="flex items-center justify-between mb-3">
+                <button onclick="confirmAbortQuiz()" class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl">
+                    ← Salir
+                </button>
+                <span id="quiz-module-label" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-black uppercase bg-emerald-100 text-emerald-800">
+                    Módulo 1
+                </span>
+                <div class="text-sm sm:text-base font-black text-slate-700">
+                    Ejercicio <span id="quiz-counter" class="text-emerald-600 text-lg">1</span>/15
+                </div>
+            </div>
+
+            <!-- Barra de progreso visual -->
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200 mb-6">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-300" style="width: 6.6%;"></div>
+            </div>
+
+            <!-- Consigna y Oración del Ejercicio -->
+            <div class="text-center mb-6">
+                <p id="quiz-prompt" class="text-sm sm:text-base font-extrabold text-slate-500 mb-3">
+                    Identifica cuál palabra es el verbo en esta oración:
+                </p>
+                <div class="bg-amber-50/80 border-2 border-amber-200 rounded-3xl px-5 py-6 shadow-inner">
+                    <p id="quiz-sentence" class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-snug">
+                        El perro grande corre en el jardín.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4 Botones de Opciones -->
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                <!-- Opciones dinámicas -->
+            </div>
+
+            <!-- Retroalimentación Inmediata con Verbo en Rojo Vivo -->
+            <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-center font-bold text-base sm:text-lg mb-4 animate-enter">
+            </div>
+
+            <!-- Botón Siguiente -->
+            <div class="text-center">
+                <button id="btn-next-question" onclick="nextExercise()" class="hidden btn-pop w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-title text-xl font-bold px-10 py-3.5 rounded-2xl shadow-lg">
+                    Siguiente Ejercicio ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VISTA 5: EVALUACIÓN FINAL DEL MÓDULO (SOBRE 15 PUNTOS)
+             ======================================================== -->
+        <section id="view-summary" class="hidden w-full max-w-3xl bg-white rounded-3xl shadow-2xl border-4 border-emerald-200 p-6 sm:p-8 animate-enter">
+            <div class="text-center mb-5">
+                <div id="summary-medal" class="text-6xl mb-2">🏆</div>
+                <h2 id="summary-title" class="text-2xl sm:text-4xl font-bold text-emerald-800">¡Misión Completada!</h2>
+                <p id="summary-subtitle" class="text-slate-600 font-bold text-sm sm:text-base mt-1">
+                    Has terminado los 15 ejercicios irrepetibles de este módulo.
+                </p>
+            </div>
+
+            <!-- Tarjeta de Puntaje -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-around gap-4 mb-6">
+                <div class="text-center">
+                    <span class="text-xs font-black uppercase text-emerald-700">Puntaje Obtenido</span>
+                    <div class="text-5xl font-title font-bold text-emerald-600 mt-1">
+                        <span id="summary-score">15</span><span class="text-2xl text-slate-400">/15</span>
+                    </div>
+                </div>
+                <div class="h-12 w-0.5 bg-emerald-200 hidden sm:block"></div>
+                <div class="text-center">
+                    <span class="text-xs font-black uppercase text-emerald-700">Estrellas</span>
+                    <div id="summary-stars" class="text-3xl mt-1">⭐⭐⭐</div>
+                </div>
+                <div class="h-12 w-0.5 bg-emerald-200 hidden sm:block"></div>
+                <div class="text-center">
+                    <span class="text-xs font-black uppercase text-emerald-700">Valoración</span>
+                    <div id="summary-level" class="mt-1.5 px-3 py-1 rounded-full bg-white text-emerald-800 font-extrabold text-xs sm:text-sm border border-emerald-200">
+                        ¡Excelente dominio!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Repaso de los 15 ejercicios con verbos resaltados en rojo vivo -->
+            <div class="mb-6">
+                <h3 class="text-base font-extrabold text-slate-800 mb-2.5">
+                    📋 Repaso de tus 15 ejercicios (observa los verbos en <span class="verbo-vivo-texto">ROJO VIVO</span>):
+                </h3>
+                <div id="summary-review-list" class="max-h-60 overflow-y-auto space-y-2 pr-1">
+                    <!-- Lista de 15 ejercicios -->
+                </div>
+            </div>
+
+            <!-- Botones de Navegación -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="replayModuleNewQuestions()" class="btn-pop flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-lg font-bold py-3.5 px-5 rounded-2xl shadow-md">
+                    🔄 Practicar con 15 Nuevos Ejercicios
+                </button>
+                <button onclick="showView('view-modules')" class="btn-pop flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-title text-lg font-bold py-3.5 px-5 rounded-2xl shadow-md">
+                    🗺️ Volver a los Módulos
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VISTA 6: PANEL DE LA MAESTRA
+             ======================================================== -->
+        <section id="view-teacher" class="hidden w-full max-w-5xl bg-white rounded-3xl shadow-2xl border-4 border-slate-200 p-6 sm:p-8 animate-enter">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>👩‍🏫</span> Registro Docente - DinoVerbos
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">
+                        Supervisión de estudiantes participantes, módulos completados y puntajes sobre 15.
+                    </p>
+                </div>
+                <button onclick="exitTeacherView()" class="btn-pop bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-2xl font-bold text-sm self-start">
+                    ← Salir del Panel
+                </button>
+            </div>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <span class="text-xs font-black text-emerald-700 uppercase">Prácticas Totales</span>
+                    <p id="t-stat-total" class="text-2xl font-title font-bold text-emerald-900 mt-1">0</p>
+                </div>
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                    <span class="text-xs font-black text-sky-700 uppercase">Estudiantes Únicos</span>
+                    <p id="t-stat-students" class="text-2xl font-title font-bold text-sky-900 mt-1">0</p>
+                </div>
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <span class="text-xs font-black text-amber-700 uppercase">Promedio General</span>
+                    <p id="t-stat-avg" class="text-2xl font-title font-bold text-amber-900 mt-1">0.0/15</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200">
+                    <span class="text-xs font-black text-purple-700 uppercase">Módulo Más Jugado</span>
+                    <p id="t-stat-top" class="text-base font-title font-bold text-purple-900 mt-2 truncate">-</p>
+                </div>
+            </div>
+
+            <!-- Filtros y Botones de Exportación -->
+            <div class="flex flex-col sm:flex-row justify-between gap-3 mb-4">
+                <div class="flex flex-wrap gap-2">
+                    <select id="t-filter-grade" onchange="renderTeacherDashboard()" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-sm font-bold text-slate-700 bg-white">
+                        <option value="TODOS">Todos los Grados</option>
+                        <option value="1° Primaria">1° Primaria</option>
+                        <option value="2° Primaria">2° Primaria</option>
+                        <option value="3° Primaria">3° Primaria</option>
+                        <option value="4° Primaria">4° Primaria</option>
+                        <option value="5° Primaria">5° Primaria</option>
+                        <option value="6° Primaria">6° Primaria</option>
+                    </select>
+
+                    <select id="t-filter-module" onchange="renderTeacherDashboard()" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-sm font-bold text-slate-700 bg-white">
+                        <option value="TODOS">Todos los Módulos</option>
+                        <option value="¿Qué es el Verbo?">Módulo 1: ¿Qué es el Verbo?</option>
+                        <option value="Tiempo Pasado">Módulo 2: Tiempo Pasado</option>
+                        <option value="Tiempo Presente">Módulo 3: Tiempo Presente</option>
+                        <option value="Tiempo Futuro">Módulo 4: Tiempo Futuro</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="downloadTeacherCSV()" class="btn-pop bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <span>📥</span> Exportar Excel (.CSV)
+                    </button>
+                    <button onclick="confirmClearTeacherHistory()" class="btn-pop bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold">
+                        🗑️ Reiniciar Historial
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla de Resultados -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase font-black">
+                            <th class="py-3.5 px-4">Estudiante</th>
+                            <th class="py-3.5 px-4">Grado</th>
+                            <th class="py-3.5 px-4">Módulo Practicado</th>
+                            <th class="py-3.5 px-4">Puntaje</th>
+                            <th class="py-3.5 px-4">Desempeño</th>
+                            <th class="py-3.5 px-4">Fecha y Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-tbody" class="divide-y divide-slate-100 text-sm font-semibold text-slate-700">
+                    </tbody>
+                </table>
+            </div>
+            <p id="t-empty-msg" class="hidden text-center py-8 text-slate-400 font-bold">
+                Aún no hay registros de participación. Cuando los estudiantes terminen un módulo aparecerán aquí.
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-3 text-xs font-bold text-emerald-700/70">
+        DinoVerbos • Recurso Interactivo de Lenguaje para Educación Primaria
+    </footer>
+
+    <!-- ============================================================
+         MODALES PERSONALIZADOS (SIN alert() NI confirm())
+         ============================================================ -->
+    <!-- Modal Acceso Maestra -->
+    <div id="modal-teacher-pin" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-emerald-100 animate-enter">
+            <div class="text-center mb-4">
+                <span class="text-4xl">🔐</span>
+                <h3 class="text-xl font-bold text-slate-800 mt-2">Acceso Maestra</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-1">Ingresa la clave docente para ver los resultados.</p>
+            </div>
+            <input type="password" id="input-teacher-pin" placeholder="Clave docente" maxlength="10"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 text-center text-lg font-extrabold tracking-widest mb-2 focus:border-emerald-500 outline-none">
+            <p id="error-pin" class="hidden text-rose-600 text-xs font-extrabold text-center mb-2">❌ Clave incorrecta. Inténtalo otra vez.</p>
+            <div class="flex gap-2 mt-4">
+                <button onclick="closeModal('modal-teacher-pin')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 text-sm">Cancelar</button>
+                <button onclick="checkTeacherPin()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold text-white text-sm">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmación Genérico -->
+    <div id="modal-generic-confirm" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-enter">
+            <span id="confirm-modal-icon" class="text-4xl">🤔</span>
+            <h3 id="confirm-modal-title" class="text-xl font-bold text-slate-800 mt-2">¿Estás seguro?</h3>
+            <p id="confirm-modal-desc" class="text-sm text-slate-600 font-semibold mt-1 mb-5">Se perderá el avance actual.</p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('modal-generic-confirm')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-sm">Cancelar</button>
+                <button id="confirm-modal-action" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 font-bold text-white text-sm">Sí, confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SCRIPT PRINCIPAL: BANCOS IRREPETIBLES + MOTOR PEDAGÓGICO
+         ============================================================ -->
+    <script>
+        // ============================================================
+        // 1. DEFINICIÓN DE MÓDULOS Y BANCOS DE EJERCICIOS IRREPETIBLES
+        //    (30 ejercicios en el Módulo 1 y 25 en cada uno de los otros tres = 105 en total,
+        //     para garantizar múltiples partidas de 15 sin repetir jamás)
+        // ============================================================
+        const MODULES_DATA = {
+            identificar: {
+                id: 'identificar',
+                name: '¿Qué es el Verbo?',
+                badge: 'Módulo 1 • Identificar la Acción',
+                icon: '🏃‍♂️',
+                definition: 'El <span class="verbo-vivo">verbo</span> es la palabra más importante de la oración porque nos dice <strong>qué acción hace</strong> la persona, el animal o la cosa.',
+                examples: [
+                    { icon: '⚽', text: 'Lucas <span class="verbo-vivo">patea</span> el balón con fuerza.' },
+                    { icon: '📚', text: 'Ana <span class="verbo-vivo">lee</span> un cuento divertido.' },
+                    { icon: '🐦', text: 'El pajarito <span class="verbo-vivo">vuela</span> muy alto.' },
+                    { icon: '🎨', text: 'Los niños <span class="verbo-vivo">pintan</span> un arcoíris.' }
+                ],
+                promptText: '¿Cuál palabra es el VERBO (la acción) en esta oración?',
+                bank: [
+                    { id: 'id1', sentence: 'El perro marrón ___ en el jardín.', options: ['perro', 'marrón', 'corre', 'jardín'], answer: 'corre' },
+                    { id: 'id2', sentence: 'Mi mamá ___ una torta deliciosa.', options: ['mamá', 'hornea', 'torta', 'deliciosa'], answer: 'hornea' },
+                    { id: 'id3', sentence: 'Los peces ___ en el agua cristalina.', options: ['peces', 'agua', 'nadan', 'cristalina'], answer: 'nadan' },
+                    { id: 'id4', sentence: 'El bebé ___ en su cuna azul.', options: ['duerme', 'bebé', 'cuna', 'azul'], answer: 'duerme' },
+                    { id: 'id5', sentence: 'Sofía ___ una canción muy alegre.', options: ['Sofía', 'canta', 'canción', 'alegre'], answer: 'canta' },
+                    { id: 'id6', sentence: 'El conejo blanco ___ por el campo.', options: ['conejo', 'blanco', 'campo', 'salta'], answer: 'salta' },
+                    { id: 'id7', sentence: 'Nosotros ___ las manos antes de comer.', options: ['lavamos', 'manos', 'antes', 'nosotros'], answer: 'lavamos' },
+                    { id: 'id8', sentence: 'La maestra ___ en la pizarra verde.', options: ['maestra', 'pizarra', 'escribe', 'verde'], answer: 'escribe' },
+                    { id: 'id9', sentence: 'El sol brillante ___ todas las mañanas.', options: ['sol', 'brillante', 'ilumina', 'mañanas'], answer: 'ilumina' },
+                    { id: 'id10', sentence: 'Los alumnos ___ con atención la clase.', options: ['escuchan', 'alumnos', 'clase', 'atención'], answer: 'escuchan' },
+                    { id: 'id11', sentence: 'El gato negro ___ leche tibia.', options: ['gato', 'negro', 'bebe', 'tibia'], answer: 'bebe' },
+                    { id: 'id12', sentence: 'Camila ___ en su bicicleta nueva.', options: ['Camila', 'bicicleta', 'nueva', 'pedalea'], answer: 'pedalea' },
+                    { id: 'id13', sentence: 'El carpintero ___ una mesa de madera.', options: ['construye', 'carpintero', 'mesa', 'madera'], answer: 'construye' },
+                    { id: 'id14', sentence: 'Las flores rojas ___ en primavera.', options: ['flores', 'rojas', 'crecen', 'primavera'], answer: 'crecen' },
+                    { id: 'id15', sentence: 'Pedro ___ una carta para su abuelo.', options: ['Pedro', 'carta', 'abuelo', 'envía'], answer: 'envía' },
+                    { id: 'id16', sentence: 'El viento fuerte ___ las hojas secas.', options: ['sopla', 'viento', 'fuerte', 'hojas'], answer: 'sopla' },
+                    { id: 'id17', sentence: 'Mi hermano pequeño ___ con sus bloques.', options: ['hermano', 'juega', 'pequeño', 'bloques'], answer: 'juega' },
+                    { id: 'id18', sentence: 'La doctora ___ a los niños enfermos.', options: ['doctora', 'niños', 'cura', 'enfermos'], answer: 'cura' },
+                    { id: 'id19', sentence: 'El tren rápido ___ por las montañas.', options: ['tren', 'rápido', 'montañas', 'viaja'], answer: 'viaja' },
+                    { id: 'id20', sentence: 'Valeria ___ una manzana roja y dulce.', options: ['come', 'Valeria', 'manzana', 'dulce'], answer: 'come' },
+                    { id: 'id21', sentence: 'Los bomberos ___ el fuego con agua.', options: ['bomberos', 'apagan', 'fuego', 'agua'], answer: 'apagan' },
+                    { id: 'id22', sentence: 'El pintor ___ un paisaje hermoso.', options: ['pintor', 'paisaje', 'dibuja', 'hermoso'], answer: 'dibuja' },
+                    { id: 'id23', sentence: 'La rana verde ___ al estanque frío.', options: ['rana', 'verde', 'estanque', 'brinca'], answer: 'brinca' },
+                    { id: 'id24', sentence: 'Mis amigos ___ mucho con los chistes.', options: ['ríen', 'amigos', 'chistes', 'mucho'], answer: 'ríen' },
+                    { id: 'id25', sentence: 'El panadero ___ pan calentito.', options: ['panadero', 'amasa', 'pan', 'calentito'], answer: 'amasa' },
+                    { id: 'id26', sentence: 'La lluvia suave ___ sobre el techo.', options: ['lluvia', 'suave', 'cae', 'techo'], answer: 'cae' },
+                    { id: 'id27', sentence: 'Diego ___ la puerta de su casa.', options: ['Diego', 'puerta', 'casa', 'abre'], answer: 'abre' },
+                    { id: 'id28', sentence: 'Las abejas trabajadoras ___ miel dulce.', options: ['producen', 'abejas', 'miel', 'dulce'], answer: 'producen' },
+                    { id: 'id29', sentence: 'El músico ___ una guitarra acústica.', options: ['músico', 'toca', 'guitarra', 'acústica'], answer: 'toca' },
+                    { id: 'id30', sentence: 'Nosotros ___ las estrellas en la noche.', options: ['nosotros', 'estrellas', 'miramos', 'noche'], answer: 'miramos' }
+                ]
+            },
+
+            pasado: {
+                id: 'pasado',
+                name: 'Tiempo Pasado',
+                badge: 'Módulo 2 • Tiempo Pasado (Ayer)',
+                icon: '⏪',
+                definition: 'El <span class="verbo-vivo">tiempo pasado</span> expresa acciones que <strong>ya ocurrieron antes</strong> (ayer, anoche, la semana pasada).',
+                examples: [
+                    { icon: '🦖', text: 'Ayer el dinosaurio <span class="verbo-vivo">caminó</span> por el bosque.' },
+                    { icon: '🎂', text: 'Anoche nosotros <span class="verbo-vivo">comimos</span> pastel.' },
+                    { icon: '⚽', text: 'El domingo Mateo <span class="verbo-vivo">ganó</span> el partido.' },
+                    { icon: '🌧️', text: 'Ayer por la tarde <span class="verbo-vivo">llovió</span> mucho.' }
+                ],
+                promptText: 'Elige el verbo en TIEMPO PASADO (acción que ya ocurrió):',
+                bank: [
+                    { id: 'pa1', sentence: 'Ayer yo ___ toda mi tarea de matemáticas.', options: ['terminé', 'termino', 'terminaré', 'terminar'], answer: 'terminé' },
+                    { id: 'pa2', sentence: 'La semana pasada nosotros ___ a los abuelos.', options: ['visitamos', 'visitaremos', 'visitar', 'visitando'], answer: 'visitamos' },
+                    { id: 'pa3', sentence: 'Anoche mi perrito ___ muy tranquilo.', options: ['duerme', 'durmió', 'dormirá', 'dormir'], answer: 'durmió' },
+                    { id: 'pa4', sentence: 'Ayer Lucía ___ un dibujo de un castillo.', options: ['pinta', 'pintará', 'pintó', 'pintar'], answer: 'pintó' },
+                    { id: 'pa5', sentence: 'El año pasado tú ___ a nadar en la piscina.', options: ['aprendes', 'aprenderás', 'aprender', 'aprendiste'], answer: 'aprendiste' },
+                    { id: 'pa6', sentence: 'Ayer por la mañana el gallo ___ temprano.', options: ['cantó', 'canta', 'cantará', 'cantar'], answer: 'cantó' },
+                    { id: 'pa7', sentence: 'El lunes pasado mis amigos ___ al fútbol.', options: ['juegan', 'jugaron', 'jugarán', 'jugar'], answer: 'jugaron' },
+                    { id: 'pa8', sentence: 'Ayer mamá ___ sopa de verduras.', options: ['cocina', 'cocinará', 'cocinó', 'cocinar'], answer: 'cocinó' },
+                    { id: 'pa9', sentence: 'Hace dos días yo ___ un libro de aventuras.', options: ['leo', 'leeré', 'leer', 'leí'], answer: 'leí' },
+                    { id: 'pa10', sentence: 'Anoche nosotros ___ una película muy graciosa.', options: ['vimos', 'vemos', 'veremos', 'ver'], answer: 'vimos' },
+                    { id: 'pa11', sentence: 'Ayer el cartero ___ una carta importante.', options: ['trae', 'trajo', 'traerá', 'traer'], answer: 'trajo' },
+                    { id: 'pa12', sentence: 'El sábado pasado Carlos ___ su bicicleta.', options: ['arregla', 'arreglará', 'arregló', 'arreglar'], answer: 'arregló' },
+                    { id: 'pa13', sentence: 'Ayer los niños ___ árboles en el parque.', options: ['plantan', 'plantarán', 'plantar', 'plantaron'], answer: 'plantaron' },
+                    { id: 'pa14', sentence: 'Anoche yo ___ mis dientes antes de dormir.', options: ['cepillé', 'cepillo', 'cepillaré', 'cepillar'], answer: 'cepillé' },
+                    { id: 'pa15', sentence: 'Ayer la rana ___ muy alto en el río.', options: ['salta', 'saltó', 'saltará', 'saltar'], answer: 'saltó' },
+                    { id: 'pa16', sentence: 'El mes pasado nosotros ___ a la montaña.', options: ['viajaremos', 'viajar', 'viajamos', 'viajando'], answer: 'viajamos' },
+                    { id: 'pa17', sentence: 'Ayer Elena ___ una canción en el festival.', options: ['canta', 'cantará', 'cantar', 'cantó'], answer: 'cantó' },
+                    { id: 'pa18', sentence: 'Hace un rato el gato ___ toda su leche.', options: ['bebió', 'bebe', 'beberá', 'beber'], answer: 'bebió' },
+                    { id: 'pa19', sentence: 'Ayer tú ___ muy rápido en la carrera.', options: ['corres', 'corriste', 'correrás', 'correr'], answer: 'corriste' },
+                    { id: 'pa20', sentence: 'El domingo pasado papá ___ el auto.', options: ['lava', 'lavará', 'lavó', 'lavar'], answer: 'lavó' },
+                    { id: 'pa21', sentence: 'Ayer nosotros ___ muchas fotos lindas.', options: ['tomamos', 'tomaremos', 'tomar', 'tomando'], answer: 'tomamos' },
+                    { id: 'pa22', sentence: 'Anoche las estrellas ___ en el cielo oscuro.', options: ['brillan', 'brillaron', 'brillarán', 'brillar'], answer: 'brillaron' },
+                    { id: 'pa23', sentence: 'Ayer yo ___ un regalo para mi hermana.', options: ['compro', 'compraré', 'compré', 'comprar'], answer: 'compré' },
+                    { id: 'pa24', sentence: 'La tarde pasada el viento ___ las hojas.', options: ['mueve', 'moverá', 'mover', 'movió'], answer: 'movió' },
+                    { id: 'pa25', sentence: 'Ayer los alumnos ___ la respuesta correcta.', options: ['encontraron', 'encuentran', 'encontrarán', 'encontrar'], answer: 'encontraron' }
+                ]
+            },
+
+            presente: {
+                id: 'presente',
+                name: 'Tiempo Presente',
+                badge: 'Módulo 3 • Tiempo Presente (Hoy)',
+                icon: '⏺️',
+                definition: 'El <span class="verbo-vivo">tiempo presente</span> expresa acciones que <strong>ocurren ahora mismo o hoy</strong>.',
+                examples: [
+                    { icon: '✏️', text: 'Hoy yo <span class="verbo-vivo">escribo</span> en mi cuaderno.' },
+                    { icon: '🌞', text: 'Ahora mismo el sol <span class="verbo-vivo">brilla</span> mucho.' },
+                    { icon: '🍎', text: 'Nosotros <span class="verbo-vivo">comemos</span> frutas frescas.' },
+                    { icon: '🐶', text: 'Mi cachorro <span class="verbo-vivo">ladra</span> de alegría.' }
+                ],
+                promptText: 'Elige el verbo en TIEMPO PRESENTE (acción que ocurre hoy/ahora):',
+                bank: [
+                    { id: 'pr1', sentence: 'Ahora mismo yo ___ un cuento de dinosaurios.', options: ['leo', 'leí', 'leeré', 'leer'], answer: 'leo' },
+                    { id: 'pr2', sentence: 'Hoy los niños ___ felices en el recreo.', options: ['jugaron', 'juegan', 'jugarán', 'jugar'], answer: 'juegan' },
+                    { id: 'pr3', sentence: 'En este momento mamá ___ por teléfono.', options: ['habló', 'hablará', 'habla', 'hablar'], answer: 'habla' },
+                    { id: 'pr4', sentence: 'Hoy nosotros ___ juntos en el salón.', options: ['estudiamos', 'estudiaremos', 'estudiar', 'estudiaron'], answer: 'estudiamos' },
+                    { id: 'pr5', sentence: 'Ahora el pájaro ___ en la rama del árbol.', options: ['cantó', 'canta', 'cantará', 'cantar'], answer: 'canta' },
+                    { id: 'pr6', sentence: 'Hoy tú ___ muy bien la guitarra.', options: ['tocaste', 'tocarás', 'tocas', 'tocar'], answer: 'tocas' },
+                    { id: 'pr7', sentence: 'En este instante yo ___ mi mochila escolar.', options: ['preparo', 'preparé', 'prepararé', 'preparar'], answer: 'preparo' },
+                    { id: 'pr8', sentence: 'Hoy el sol ___ todo el patio de la escuela.', options: ['calentó', 'calienta', 'calentará', 'calentar'], answer: 'calienta' },
+                    { id: 'pr9', sentence: 'Ahora las mariposas ___ sobre las flores.', options: ['volaron', 'volarán', 'vuelan', 'volar'], answer: 'vuelan' },
+                    { id: 'pr10', sentence: 'Hoy mi hermano ___ su cuarto ordenado.', options: ['limpia', 'limpió', 'limpiará', 'limpiar'], answer: 'limpia' },
+                    { id: 'pr11', sentence: 'En este momento nosotros ___ agua fresca.', options: ['bebimos', 'bebemos', 'beberemos', 'beber'], answer: 'bebemos' },
+                    { id: 'pr12', sentence: 'Hoy la maestra ___ una historia fantástica.', options: ['contó', 'contará', 'cuenta', 'contar'], answer: 'cuenta' },
+                    { id: 'pr13', sentence: 'Ahora mismo el tren ___ a la estación.', options: ['llega', 'llegó', 'llegará', 'llegar'], answer: 'llega' },
+                    { id: 'pr14', sentence: 'Hoy yo ___ a mi abuelita a regar las plantas.', options: ['ayudé', 'ayudaré', 'ayudo', 'ayudar'], answer: 'ayudo' },
+                    { id: 'pr15', sentence: 'En este instante los delfines ___ en el mar.', options: ['saltaron', 'saltan', 'saltarán', 'saltar'], answer: 'saltan' },
+                    { id: 'pr16', sentence: 'Hoy papá ___ un rico desayuno para todos.', options: ['cocinó', 'cocinará', 'cocina', 'cocinar'], answer: 'cocina' },
+                    { id: 'pr17', sentence: 'Ahora tú ___ una sonrisa muy bonita.', options: ['tienes', 'tuviste', 'tendrás', 'tener'], answer: 'tienes' },
+                    { id: 'pr18', sentence: 'Hoy nosotros ___ canciones en clase de música.', options: ['aprendemos', 'aprendimos', 'aprenderemos', 'aprender'], answer: 'aprendemos' },
+                    { id: 'pr19', sentence: 'En este momento el reloj ___ las diez.', options: ['marcó', 'marca', 'marcará', 'marcar'], answer: 'marca' },
+                    { id: 'pr20', sentence: 'Hoy yo ___ con mis lápices de colores.', options: ['dibujé', 'dibujaré', 'dibujo', 'dibujar'], answer: 'dibujo' },
+                    { id: 'pr21', sentence: 'Ahora el gato ___ suavemente en el sofá.', options: ['duerme', 'durmió', 'dormirá', 'dormir'], answer: 'duerme' },
+                    { id: 'pr22', sentence: 'Hoy mis amigas ___ la cuerda en el patio.', options: ['saltaron', 'saltan', 'saltarán', 'saltar'], answer: 'saltan' },
+                    { id: 'pr23', sentence: 'En este instante yo ___ muy contenta.', options: ['estuve', 'estaré', 'estoy', 'estar'], answer: 'estoy' },
+                    { id: 'pr24', sentence: 'Hoy el panadero ___ el horno temprano.', options: ['enciende', 'encendió', 'encenderá', 'encender'], answer: 'enciende' },
+                    { id: 'pr25', sentence: 'Ahora nosotros ___ las manos con jabón.', options: ['lavamos', 'lavaremos', 'lavar', 'lavaron'], answer: 'lavamos' }
+                ]
+            },
+
+            futuro: {
+                id: 'futuro',
+                name: 'Tiempo Futuro',
+                badge: 'Módulo 4 • Tiempo Futuro (Mañana)',
+                icon: '⏩',
+                definition: 'El <span class="verbo-vivo">tiempo futuro</span> expresa acciones que <strong>sucederán después</strong> (mañana, luego, el próximo año).',
+                examples: [
+                    { icon: '🚀', text: 'Mañana nosotros <span class="verbo-vivo">viajaremos</span> en cohete.' },
+                    { icon: '🌱', text: 'La semilla <span class="verbo-vivo">crecerá</span> hasta ser un árbol.' },
+                    { icon: '🎁', text: 'El domingo yo <span class="verbo-vivo">abriré</span> mi regalo.' },
+                    { icon: '🏆', text: 'Tú <span class="verbo-vivo">aprenderás</span> todos los verbos.' }
+                ],
+                promptText: 'Elige el verbo en TIEMPO FUTURO (acción que ocurrirá mañana/después):',
+                bank: [
+                    { id: 'fu1', sentence: 'Mañana yo ___ muy temprano para ir a la escuela.', options: ['despertaré', 'desperté', 'despierto', 'despertar'], answer: 'despertaré' },
+                    { id: 'fu2', sentence: 'El próximo domingo nosotros ___ al zoológico.', options: ['fuimos', 'iremos', 'vamos', 'ir'], answer: 'iremos' },
+                    { id: 'fu3', sentence: 'Mañana por la tarde ___ mucho en la ciudad.', options: ['llovió', 'llueve', 'lloverá', 'llover'], answer: 'lloverá' },
+                    { id: 'fu4', sentence: 'La próxima semana tú ___ un premio por tu esfuerzo.', options: ['recibirás', 'recibiste', 'recibes', 'recibir'], answer: 'recibirás' },
+                    { id: 'fu5', sentence: 'Mañana los niños ___ una obra de teatro.', options: ['presentaron', 'presentarán', 'presentan', 'presentar'], answer: 'presentarán' },
+                    { id: 'fu6', sentence: 'El año que viene yo ___ a cuarto grado.', options: ['pasé', 'paso', 'pasaré', 'pasar'], answer: 'pasaré' },
+                    { id: 'fu7', sentence: 'Mañana mamá ___ un pastel de chocolate.', options: ['preparará', 'preparó', 'prepara', 'preparar'], answer: 'preparará' },
+                    { id: 'fu8', sentence: 'Luego nosotros ___ la tarea juntos.', options: ['hicimos', 'hacemos', 'haremos', 'hacer'], answer: 'haremos' },
+                    { id: 'fu9', sentence: 'Mañana el astronauta ___ hacia la Luna.', options: ['voló', 'vuela', 'volará', 'volar'], answer: 'volará' },
+                    { id: 'fu10', sentence: 'El sábado que viene ellos ___ en el campeonato.', options: ['competirán', 'compitieron', 'compiten', 'competir'], answer: 'competirán' },
+                    { id: 'fu11', sentence: 'Mañana yo ___ una carta para mi mejor amigo.', options: ['escribí', 'escribo', 'escribiré', 'escribir'], answer: 'escribiré' },
+                    { id: 'fu12', sentence: 'Pronto las flores del jardín ___ con lindos colores.', options: ['florecieron', 'florecen', 'florecerán', 'florecer'], answer: 'florecerán' },
+                    { id: 'fu13', sentence: 'Mañana tú ___ la canción más bonita.', options: ['cantarás', 'cantaste', 'cantas', 'cantar'], answer: 'cantarás' },
+                    { id: 'fu14', sentence: 'El próximo mes nosotros ___ a la playa.', options: ['viajamos', 'viajaremos', 'viajar', 'viajando'], answer: 'viajaremos' },
+                    { id: 'fu15', sentence: 'Mañana papá ___ mi bicicleta rota.', options: ['reparó', 'repara', 'reparará', 'reparar'], answer: 'reparará' },
+                    { id: 'fu16', sentence: 'Más tarde yo ___ mis juguetes en la caja.', options: ['guardaré', 'guardé', 'guardo', 'guardar'], answer: 'guardaré' },
+                    { id: 'fu17', sentence: 'Mañana el sol ___ desde muy temprano.', options: ['salió', 'sale', 'saldrá', 'salir'], answer: 'saldrá' },
+                    { id: 'fu18', sentence: 'El viernes nosotros ___ un examen muy fácil.', options: ['tuvimos', 'tenemos', 'tendremos', 'tener'], answer: 'tendremos' },
+                    { id: 'fu19', sentence: 'Mañana Valeria ___ un vestido azul.', options: ['usará', 'usó', 'usa', 'usar'], answer: 'usará' },
+                    { id: 'fu20', sentence: 'El próximo verano tú ___ en el mar.', options: ['nadaste', 'nadas', 'nadarás', 'nadar'], answer: 'nadarás' },
+                    { id: 'fu21', sentence: 'Mañana los doctores ___ a todos los pacientes.', options: ['atenderán', 'atendieron', 'atienden', 'atender'], answer: 'atenderán' },
+                    { id: 'fu22', sentence: 'Después de cenar yo ___ un vaso de leche.', options: ['tomé', 'tomo', 'tomaré', 'tomar'], answer: 'tomaré' },
+                    { id: 'fu23', sentence: 'Mañana nosotros ___ árboles en el bosque.', options: ['sembramos', 'sembraremos', 'sembrar', 'sembrando'], answer: 'sembraremos' },
+                    { id: 'fu24', sentence: 'El lunes la maestra ___ un nuevo tema.', options: ['explicará', 'explicó', 'explica', 'explicar'], answer: 'explicará' },
+                    { id: 'fu25', sentence: 'Mañana tú y yo ___ muy felices en la fiesta.', options: ['estaremos', 'estuvimos', 'estamos', 'estar'], answer: 'estaremos' }
+                ]
+            }
+        };
+
+        // ============================================================
+        // 2. ESTADO GLOBAL Y PERSISTENCIA (localStorage)
+        // ============================================================
+        // Clave del panel de la maestra. CÁMBIALA aquí (ya no se muestra en pantalla).
+        const TEACHER_PIN = '1234';
+
+        const RECORDS_STORAGE_KEY = 'dinoverbos_teacher_records_v1';
+        const USED_QUESTIONS_KEY = 'dinoverbos_used_questions_v1';
+
+        // Almacenamiento seguro: si el navegador bloquea localStorage, se usa la memoria y la app sigue funcionando
+        const _mem = {};
+        function lsGet(key, fallback) {
+            try {
+                const v = localStorage.getItem(key);
+                if (v !== null) return JSON.parse(v);
+            } catch (e) {}
+            try { if (key in _mem) return JSON.parse(_mem[key]); } catch (e) {}
+            return fallback;
+        }
+        function lsSet(key, value) {
+            const s = JSON.stringify(value);
+            try { localStorage.setItem(key, s); delete _mem[key]; } catch (e) { _mem[key] = s; }
+        }
+        function lsRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+            delete _mem[key];
+        }
+
+        // Evita que un nombre con símbolos como < > rompa la página o ejecute código
+        function esc(t) {
+            return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        let currentStudent = null; // { name, grade }
+        let activeModuleKey = null;
+        let sessionExercises = [];
+        let currentExerciseIdx = 0;
+        let currentScore = 0;
+        let currentAnswered = false;
+        let sessionReviewLog = [];
+        let soundEnabled = true;
+
+        // ============================================================
+        // 3. AUDIO SINTETIZADO (Web Audio API)
+        // ============================================================
+        let audioContext = null;
+        try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function playEffect(type) {
+            if (!soundEnabled || !audioContext) return;
+            try {
+                if (audioContext.state === 'suspended') audioContext.resume();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                const now = audioContext.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    osc.frequency.setValueAtTime(783.99, now + 0.18);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+                    osc.start(now);
+                    osc.stop(now + 0.38);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'fanfare') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+                        osc.frequency.setValueAtTime(f, now + idx * 0.11);
+                    });
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // 4. CONTROL DEL DINO BEBÉ (DIÁLOGOS Y ANIMACIONES)
+        // ============================================================
+        function setDinoMessage(htmlMessage, mood = '¡Ánimo!', celebrate = false) {
+            document.getElementById('dino-speech').innerHTML = htmlMessage;
+            document.getElementById('dino-mood-tag').textContent = mood;
+            const avatar = document.getElementById('dino-avatar');
+            if (celebrate) {
+                avatar.classList.remove('dino-idle');
+                void avatar.offsetWidth; // Reiniciar animación
+                avatar.classList.add('dino-happy');
+                setTimeout(() => {
+                    avatar.classList.remove('dino-happy');
+                    avatar.classList.add('dino-idle');
+                }, 1400);
+            }
+        }
+
+        // ============================================================
+        // 5. NAVEGACIÓN ENTRE VISTAS Y REGISTRO DE ESTUDIANTE
+        // ============================================================
+        function showView(viewId) {
+            ['view-register', 'view-modules', 'view-lesson', 'view-quiz', 'view-summary', 'view-teacher']
+                .forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            // Ocultar Dino en el panel exclusivo de la maestra
+            const dinoBar = document.getElementById('dino-companion-bar');
+            if (viewId === 'view-teacher') {
+                dinoBar.classList.add('hidden');
+            } else {
+                dinoBar.classList.remove('hidden');
+            }
+        }
+
+        function pickGrade(grade, btn) {
+            document.getElementById('input-student-grade').value = grade;
+            document.getElementById('error-grade').classList.add('hidden');
+            document.querySelectorAll('.grade-choice').forEach(el => {
+                el.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md');
+                el.classList.add('border-slate-200', 'text-slate-700');
+            });
+            btn.classList.remove('border-slate-200', 'text-slate-700');
+            btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md');
+        }
+
+        function handleStudentRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('input-student-name').value.trim();
+            const grade = document.getElementById('input-student-grade').value;
+
+            if (!grade) {
+                document.getElementById('error-grade').classList.remove('hidden');
+                return;
+            }
+            if (!name) return;
+
+            currentStudent = { name, grade };
+            document.getElementById('header-student-name').textContent = name;
+            document.getElementById('header-student-grade').textContent = grade;
+            document.getElementById('student-badge').classList.remove('hidden');
+
+            updateModuleCardsInfo();
+            showView('view-modules');
+            setDinoMessage(
+                `¡Qué alegría conocerte, <strong>${esc(name.split(' ')[0])}</strong>! Elige uno de los 4 módulos para descubrir los <span class="verbo-vivo-texto">verbos</span>.`,
+                '¡A explorar!',
+                true
+            );
+        }
+
+        function logoutStudent() {
+            currentStudent = null;
+            document.getElementById('student-badge').classList.add('hidden');
+            document.getElementById('input-student-name').value = '';
+            document.getElementById('input-student-grade').value = '';
+            document.querySelectorAll('.grade-choice').forEach(el => {
+                el.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md');
+                el.classList.add('border-slate-200', 'text-slate-700');
+            });
+            showView('view-register');
+            setDinoMessage(
+                '¡Hola amiguito! Escribe tu nombre y elige tu grado para empezar nuestra aventura con los <span class="verbo-vivo-texto">verbos</span>.',
+                '¡Listo para ayudarte!'
+            );
+        }
+
+        function goHome() {
+            if (currentStudent) {
+                updateModuleCardsInfo();
+                showView('view-modules');
+            } else {
+                showView('view-register');
+            }
+        }
+
+        // ============================================================
+        // 6. SISTEMA DE EJERCICIOS IRREPETIBLES POR ESTUDIANTE Y MÓDULO
+        // ============================================================
+        function getStudentKey() {
+            if (!currentStudent) return 'anonimo';
+            return `${currentStudent.name.toLowerCase()}_${currentStudent.grade}`;
+        }
+
+        function getUsedIdsForModule(modKey) {
+            const allUsed = lsGet(USED_QUESTIONS_KEY, {});
+            const sKey = getStudentKey();
+            return (allUsed[sKey] && allUsed[sKey][modKey]) ? allUsed[sKey][modKey] : [];
+        }
+
+        function saveUsedIdsForModule(modKey, newIds) {
+            const allUsed = lsGet(USED_QUESTIONS_KEY, {});
+            const sKey = getStudentKey();
+            if (!allUsed[sKey]) allUsed[sKey] = {};
+            const existing = allUsed[sKey][modKey] || [];
+            allUsed[sKey][modKey] = Array.from(new Set([...existing, ...newIds]));
+            lsSet(USED_QUESTIONS_KEY, allUsed);
+        }
+
+        function resetUsedIdsForModule(modKey) {
+            const allUsed = lsGet(USED_QUESTIONS_KEY, {});
+            const sKey = getStudentKey();
+            if (allUsed[sKey]) {
+                allUsed[sKey][modKey] = [];
+                lsSet(USED_QUESTIONS_KEY, allUsed);
+            }
+        }
+
+        function updateModuleCardsInfo() {
+            Object.keys(MODULES_DATA).forEach(key => {
+                const bankSize = MODULES_DATA[key].bank.length;
+                const usedCount = getUsedIdsForModule(key).length;
+                const remaining = bankSize - usedCount;
+                const infoEl = document.getElementById(`pool-info-${key}`);
+                if (infoEl) {
+                    infoEl.textContent = remaining >= 15 
+                        ? `✨ ${remaining} ejercicios nuevos disponibles`
+                        : `🔄 Ciclo completado (se renovarán ejercicios)`;
+                }
+            });
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ============================================================
+        // 7. LECCIÓN PREVIA (EXPLICACIÓN + EJEMPLOS EN ROJO VIVO)
+        // ============================================================
+        function openLessonIntro(modKey) {
+            activeModuleKey = modKey;
+            const mod = MODULES_DATA[modKey];
+
+            document.getElementById('lesson-badge').textContent = mod.badge;
+            document.getElementById('lesson-icon').textContent = mod.icon;
+            document.getElementById('lesson-title').textContent = mod.name;
+            document.getElementById('lesson-definition').innerHTML = mod.definition;
+
+            const grid = document.getElementById('lesson-examples-grid');
+            grid.innerHTML = '';
+            mod.examples.forEach(ex => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-2xl border-2 border-slate-200 flex items-center gap-3 shadow-sm';
+                card.innerHTML = `
+                    <span class="text-3xl">${ex.icon}</span>
+                    <p class="text-sm sm:text-base font-bold text-slate-800">${ex.text}</p>
+                `;
+                grid.appendChild(card);
+            });
+
+            showView('view-lesson');
+            setDinoMessage(
+                `¡Lee con atención estos ejemplos de <strong>${mod.name}</strong>! Mira cómo los verbos resaltan en <span class="verbo-vivo-texto">ROJO VIVO</span>.`,
+                '¡Aprendiendo juntos!'
+            );
+        }
+
+        // ============================================================
+        // 8. EJECUCIÓN DE LOS 15 EJERCICIOS IRREPETIBLES
+        // ============================================================
+        function startModuleExercises() {
+            const mod = MODULES_DATA[activeModuleKey];
+            let usedIds = getUsedIdsForModule(activeModuleKey);
+            let available = mod.bank.filter(item => !usedIds.includes(item.id));
+
+            // Si quedan menos de 15 ejercicios sin usar, completamos con el resto del banco y reiniciamos ciclo
+            let selected = [];
+            if (available.length >= 15) {
+                selected = shuffle(available).slice(0, 15);
+            } else {
+                const needed = 15 - available.length;
+                const recycled = shuffle(mod.bank.filter(item => usedIds.includes(item.id))).slice(0, needed);
+                selected = shuffle([...available, ...recycled]);
+                resetUsedIdsForModule(activeModuleKey);
+            }
+
+            // Registrar estos 15 ejercicios como ya jugados para garantizar irrepetibilidad
+            saveUsedIdsForModule(activeModuleKey, selected.map(q => q.id));
+
+            sessionExercises = selected.map(q => ({
+                ...q,
+                shuffledOptions: shuffle(q.options)
+            }));
+
+            currentExerciseIdx = 0;
+            currentScore = 0;
+            sessionReviewLog = [];
+
+            document.getElementById('quiz-module-label').textContent = mod.badge;
+            document.getElementById('quiz-prompt').textContent = mod.promptText;
+
+            showView('view-quiz');
+            renderCurrentExercise();
+        }
+
+        function renderCurrentExercise() {
+            currentAnswered = false;
+            const q = sessionExercises[currentExerciseIdx];
+
+            document.getElementById('quiz-counter').textContent = currentExerciseIdx + 1;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentExerciseIdx + 1) / 15) * 100}%`;
+
+            // Mostrar la oración con un espacio destacado para completar o analizar
+            const formattedSentence = q.sentence.replace('___', '<span class="px-3 py-0.5 bg-white border-2 border-dashed border-rose-400 rounded-xl text-rose-500">?</span>');
+            document.getElementById('quiz-sentence').innerHTML = formattedSentence;
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.add('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = '';
+
+            q.shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn btn-pop py-4 px-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 font-extrabold text-lg sm:text-xl text-slate-800 shadow-sm';
+                btn.textContent = opt;
+                btn.onclick = () => verifyExerciseAnswer(opt, btn);
+                optionsBox.appendChild(btn);
+            });
+
+            setDinoMessage(
+                `Ejercicio <strong>${currentExerciseIdx + 1} de 15</strong>: Elige la palabra correcta para que el verbo brille en <span class="verbo-vivo-texto">ROJO VIVO</span>.`,
+                '¡Tú puedes!'
+            );
+        }
+
+        function verifyExerciseAnswer(chosen, btnEl) {
+            if (currentAnswered) return;
+            currentAnswered = true;
+
+            const q = sessionExercises[currentExerciseIdx];
+            const isRight = chosen === q.answer;
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.textContent === q.answer) {
+                    b.classList.remove('border-slate-200', 'bg-white', 'text-slate-800');
+                    b.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white', 'shadow-md');
+                }
+            });
+
+            // Reemplazar el hueco en la oración por el verbo en ROJO VIVO
+            const completedSentence = q.sentence.replace('___', `<span class="verbo-vivo">${q.answer}</span>`);
+            document.getElementById('quiz-sentence').innerHTML = completedSentence;
+
+            const feedback = document.getElementById('quiz-feedback');
+            if (isRight) {
+                currentScore++;
+                playEffect('correct');
+                feedback.className = 'rounded-2xl p-4 text-center font-bold text-base sm:text-lg mb-4 bg-emerald-100 text-emerald-900 border-2 border-emerald-300 animate-enter';
+                feedback.innerHTML = `🎉 ¡Fantástico! El verbo correcto es <span class="verbo-vivo">${q.answer}</span>.`;
+                setDinoMessage(
+                    `¡Genial! Has identificado el verbo <span class="verbo-vivo">${q.answer}</span> perfectamente.`,
+                    '¡Excelente! 🌟',
+                    true
+                );
+            } else {
+                playEffect('wrong');
+                btnEl.classList.remove('border-slate-200', 'bg-white', 'text-slate-800');
+                btnEl.classList.add('bg-rose-500', 'border-rose-600', 'text-white', 'animate-shake');
+                feedback.className = 'rounded-2xl p-4 text-center font-bold text-base sm:text-lg mb-4 bg-rose-100 text-rose-900 border-2 border-rose-300 animate-enter';
+                feedback.innerHTML = `💡 ¡Casi! El verbo correcto en esta oración es <span class="verbo-vivo">${q.answer}</span>.`;
+                setDinoMessage(
+                    `¡No te preocupes! Fíjate en la oración: el verbo correcto es <span class="verbo-vivo">${q.answer}</span>.`,
+                    '¡Seguimos aprendiendo!'
+                );
+            }
+
+            sessionReviewLog.push({
+                sentenceHtml: completedSentence,
+                chosen,
+                answer: q.answer,
+                isRight
+            });
+
+            feedback.classList.remove('hidden');
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.textContent = currentExerciseIdx === 14 ? 'Ver mi Evaluación Final 🏆' : 'Siguiente Ejercicio ➔';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextExercise() {
+            if (currentExerciseIdx < 14) {
+                currentExerciseIdx++;
+                renderCurrentExercise();
+            } else {
+                finishModuleEvaluation();
+            }
+        }
+
+        // ============================================================
+        // 9. EVALUACIÓN FINAL Y REGISTRO PARA LA MAESTRA
+        // ============================================================
+        function finishModuleEvaluation() {
+            playEffect('fanfare');
+            showView('view-summary');
+
+            const mod = MODULES_DATA[activeModuleKey];
+            document.getElementById('summary-score').textContent = currentScore;
+
+            let stars = '⭐⭐⭐';
+            let level = '🌟 ¡Dominio Excelente!';
+            let medal = '🏆';
+
+            if (currentScore >= 13) {
+                stars = '⭐⭐⭐';
+                level = '🌟 ¡Dominio Excelente!';
+                medal = '🏆';
+            } else if (currentScore >= 10) {
+                stars = '⭐⭐';
+                level = '👍 ¡Muy Buen Trabajo!';
+                medal = '🥇';
+            } else if (currentScore >= 7) {
+                stars = '⭐';
+                level = '📘 En Proceso de Mejora';
+                medal = '🎖️';
+            } else {
+                stars = '✨';
+                level = '🌱 Requiere Practicar Más';
+                medal = '💪';
+            }
+
+            document.getElementById('summary-stars').textContent = stars;
+            document.getElementById('summary-level').textContent = level;
+            document.getElementById('summary-medal').textContent = medal;
+
+            const reviewContainer = document.getElementById('summary-review-list');
+            reviewContainer.innerHTML = '';
+
+            sessionReviewLog.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${item.isRight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">${item.isRight ? '✅' : '❌'}</span>
+                        <div class="text-sm font-bold text-slate-800">
+                            <span>${i + 1}. ${item.sentenceHtml}</span>
+                            ${!item.isRight ? `<span class="block text-xs text-rose-600">Elegiste: ${esc(item.chosen)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                reviewContainer.appendChild(div);
+            });
+
+            // Guardar resultado en localStorage para la maestra
+            saveRecordForTeacher(mod.name, currentScore, level);
+
+            setDinoMessage(
+                `¡Felicidades <strong>${currentStudent ? esc(currentStudent.name.split(' ')[0]) : ''}</strong>! Lograste <strong>${currentScore} de 15</strong> puntos en <strong>${mod.name}</strong>.`,
+                '¡Misión cumplida! 🎉',
+                true
+            );
+        }
+
+        function saveRecordForTeacher(moduleName, score, levelText) {
+            if (!currentStudent) return;
+            const list = lsGet(RECORDS_STORAGE_KEY, []);
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+                              ' ' + now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+            list.unshift({
+                id: Date.now(),
+                name: currentStudent.name,
+                grade: currentStudent.grade,
+                module: moduleName,
+                score: score,
+                level: levelText,
+                date: timestamp
+            });
+
+            lsSet(RECORDS_STORAGE_KEY, list);
+        }
+
+        function replayModuleNewQuestions() {
+            startModuleExercises();
+        }
+
+        function confirmAbortQuiz() {
+            openGenericConfirm(
+                '🚪',
+                '¿Salir de esta práctica?',
+                'Si sales ahora no se registrará tu puntaje en el panel de la maestra.',
+                () => showView('view-modules')
+            );
+        }
+
+        // ============================================================
+        // 10. PANEL DE LA MAESTRA
+        // ============================================================
+        function openTeacherLogin() {
+            document.getElementById('input-teacher-pin').value = '';
+            document.getElementById('error-pin').classList.add('hidden');
+            document.getElementById('modal-teacher-pin').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-teacher-pin').focus(), 100);
+        }
+
+        function checkTeacherPin() {
+            const pin = document.getElementById('input-teacher-pin').value.trim();
+            if (pin === TEACHER_PIN) {
+                closeModal('modal-teacher-pin');
+                renderTeacherDashboard();
+                showView('view-teacher');
+            } else {
+                document.getElementById('error-pin').classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('input-teacher-pin').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') checkTeacherPin();
+        });
+
+        function renderTeacherDashboard() {
+            const records = lsGet(RECORDS_STORAGE_KEY, []);
+            const gradeFilter = document.getElementById('t-filter-grade').value;
+            const modFilter = document.getElementById('t-filter-module').value;
+
+            // Estadísticas globales
+            document.getElementById('t-stat-total').textContent = records.length;
+            const uniqueStudents = new Set(records.map(r => `${r.name.toLowerCase()}_${r.grade}`)).size;
+            document.getElementById('t-stat-students').textContent = uniqueStudents;
+
+            const avg = records.length > 0
+                ? (records.reduce((sum, r) => sum + r.score, 0) / records.length).toFixed(1)
+                : '0.0';
+            document.getElementById('t-stat-avg').textContent = `${avg}/15`;
+
+            if (records.length > 0) {
+                const counts = {};
+                records.forEach(r => counts[r.module] = (counts[r.module] || 0) + 1);
+                const topMod = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+                document.getElementById('t-stat-top').textContent = topMod;
+            } else {
+                document.getElementById('t-stat-top').textContent = '-';
+            }
+
+            // Filtrado
+            const filtered = records.filter(r => {
+                const okGrade = gradeFilter === 'TODOS' || r.grade === gradeFilter;
+                const okMod = modFilter === 'TODOS' || r.module === modFilter;
+                return okGrade && okMod;
+            });
+
+            const tbody = document.getElementById('teacher-tbody');
+            const emptyMsg = document.getElementById('t-empty-msg');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            filtered.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                const scoreColor = r.score >= 13 ? 'text-emerald-600' : (r.score >= 7 ? 'text-amber-600' : 'text-rose-600');
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-extrabold text-slate-800">${esc(r.name)}</td>
+                    <td class="py-3.5 px-4">${esc(r.grade)}</td>
+                    <td class="py-3.5 px-4 font-bold text-emerald-700">${esc(r.module)}</td>
+                    <td class="py-3.5 px-4 font-black text-base ${scoreColor}">${r.score}/15</td>
+                    <td class="py-3.5 px-4 text-xs">${esc(r.level)}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500">${esc(r.date)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Celda CSV segura: quita emojis, duplica comillas y evita que Excel ejecute fórmulas (=, +, -, @)
+        function csvCell(v) {
+            let t = String(v == null ? '' : v).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').trim();
+            if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+            return '"' + t.replace(/"/g, '""') + '"';
+        }
+
+        function downloadTeacherCSV() {
+            const records = lsGet(RECORDS_STORAGE_KEY, []);
+            if (records.length === 0) return;
+
+            let csv = 'Estudiante,Grado,Modulo,Puntaje (sobre 15),Desempeno,Fecha y Hora\n';
+            records.forEach(r => {
+                csv += [csvCell(r.name), csvCell(r.grade), csvCell(r.module), Number(r.score) || 0, csvCell(r.level), csvCell(r.date)].join(',') + '\n';
+            });
+
+            try {
+                const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.setAttribute('download', 'Registro_DinoVerbos_Estudiantes.csv');
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+            } catch (e) {
+                openGenericConfirm('⚠️', 'No se pudo descargar', 'Abre esta página directamente en Chrome o Edge para exportar el archivo CSV.', () => {});
+            }
+        }
+
+        function confirmClearTeacherHistory() {
+            openGenericConfirm(
+                '🗑️',
+                '¿Reiniciar todo el historial?',
+                'Se borrarán todos los registros de participación de los estudiantes.',
+                () => {
+                    lsRemove(RECORDS_STORAGE_KEY);
+                    renderTeacherDashboard();
+                }
+            );
+        }
+
+        function exitTeacherView() {
+            goHome();
+        }
+
+        // ============================================================
+        // 11. MODALES PERSONALIZADOS
+        // ============================================================
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openGenericConfirm(icon, title, desc, onConfirm) {
+            document.getElementById('confirm-modal-icon').textContent = icon;
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-desc').textContent = desc;
+            document.getElementById('confirm-modal-action').onclick = () => {
+                closeModal('modal-generic-confirm');
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            document.getElementById('modal-generic-confirm').classList.remove('hidden');
+        }
+
+        // La tecla Escape cierra cualquier ventana emergente
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeModal('modal-teacher-pin');
+                closeModal('modal-generic-confirm');
+            }
+        });
+
+        // Estado inicial
+        updateModuleCardsInfo();
+    </script>
+</body>
+</html>
